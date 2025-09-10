@@ -1,0 +1,827 @@
+{
+  "database_schema": {
+    "users": {
+      "description": "Student user accounts and profiles",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique user identifier"
+        },
+        "email": {
+          "type": "string",
+          "unique": true,
+          "required": true,
+          "description": "User email address"
+        },
+        "password": {
+          "type": "string",
+          "required": true,
+          "description": "Encrypted password"
+        },
+        "firstName": {
+          "type": "string",
+          "required": true,
+          "description": "Student first name"
+        },
+        "lastName": {
+          "type": "string",
+          "required": true,
+          "description": "Student last name"
+        },
+        "phone": {
+          "type": "string",
+          "required": true,
+          "description": "Student phone number"
+        },
+        "grade": {
+          "type": "string",
+          "required": true,
+          "enum": ["8", "9", "10", "11", "12"],
+          "description": "Current grade level"
+        },
+        "school": {
+          "type": "string",
+          "required": true,
+          "description": "School name"
+        },
+        "subjects": {
+          "type": "array",
+          "items": "string",
+          "description": "Array of enrolled subjects"
+        },
+        "learningMode": {
+          "type": "string",
+          "enum": ["online", "physical", "hybrid"],
+          "description": "Preferred learning mode"
+        },
+        "address": {
+          "type": "string",
+          "description": "Student address"
+        },
+        "goals": {
+          "type": "text",
+          "description": "Learning goals and objectives"
+        },
+        "enrollmentDate": {
+          "type": "datetime",
+          "required": true,
+          "description": "Date of enrollment"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "unpaid", "pending", "overdue"],
+          "default": "unpaid",
+          "description": "Current payment status"
+        },
+        "packageId": {
+          "type": "string",
+          "foreign_key": "packages.id",
+          "description": "Reference to selected package"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive", "suspended"],
+          "default": "active",
+          "description": "Account status"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Account creation timestamp"
+        },
+        "updatedAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Last update timestamp"
+        }
+      }
+    },
+    "parents": {
+      "description": "Parent/guardian information",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique parent identifier"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to student user"
+        },
+        "parentName": {
+          "type": "string",
+          "required": true,
+          "description": "Parent/guardian full name"
+        },
+        "parentEmail": {
+          "type": "string",
+          "required": true,
+          "description": "Parent email address"
+        },
+        "parentPhone": {
+          "type": "string",
+          "required": true,
+          "description": "Parent phone number"
+        },
+        "relationship": {
+          "type": "string",
+          "enum": ["parent", "guardian", "other"],
+          "default": "parent",
+          "description": "Relationship to student"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Record creation timestamp"
+        }
+      }
+    },
+    "packages": {
+      "description": "Learning packages and pricing tiers",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique package identifier"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Package name (Basic, Standard, Premium)"
+        },
+        "price": {
+          "type": "decimal",
+          "required": true,
+          "description": "Monthly price in ZAR"
+        },
+        "features": {
+          "type": "array",
+          "items": "string",
+          "description": "List of package features"
+        },
+        "maxSubjects": {
+          "type": "integer",
+          "description": "Maximum subjects allowed"
+        },
+        "sessionsPerWeek": {
+          "type": "integer",
+          "description": "Sessions per week included"
+        },
+        "popular": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether this is the popular package"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether package is currently available"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Package creation timestamp"
+        }
+      }
+    },
+    "payments": {
+      "description": "Payment records and billing information",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique payment identifier"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to user"
+        },
+        "packageId": {
+          "type": "string",
+          "foreign_key": "packages.id",
+          "required": true,
+          "description": "Reference to package"
+        },
+        "amount": {
+          "type": "decimal",
+          "required": true,
+          "description": "Payment amount in ZAR"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["card", "eft", "cash"],
+          "required": true,
+          "description": "Payment method used"
+        },
+        "paymentFrequency": {
+          "type": "string",
+          "enum": ["monthly", "quarterly", "annually"],
+          "required": true,
+          "description": "Payment frequency"
+        },
+        "paymentDate": {
+          "type": "string",
+          "enum": ["1", "15", "30"],
+          "description": "Preferred payment date of month"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "failed", "refunded"],
+          "default": "pending",
+          "description": "Payment status"
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "External transaction reference"
+        },
+        "cardholderName": {
+          "type": "string",
+          "description": "Name on card (if card payment)"
+        },
+        "cardLastFour": {
+          "type": "string",
+          "description": "Last 4 digits of card"
+        },
+        "dueDate": {
+          "type": "datetime",
+          "description": "Payment due date"
+        },
+        "paidAt": {
+          "type": "datetime",
+          "description": "Payment completion timestamp"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Payment record creation timestamp"
+        }
+      }
+    },
+    "tutors": {
+      "description": "Tutor profiles and information",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique tutor identifier"
+        },
+        "firstName": {
+          "type": "string",
+          "required": true,
+          "description": "Tutor first name"
+        },
+        "lastName": {
+          "type": "string",
+          "required": true,
+          "description": "Tutor last name"
+        },
+        "email": {
+          "type": "string",
+          "unique": true,
+          "required": true,
+          "description": "Tutor email address"
+        },
+        "phone": {
+          "type": "string",
+          "required": true,
+          "description": "Tutor phone number"
+        },
+        "subjects": {
+          "type": "array",
+          "items": "string",
+          "description": "Subjects the tutor can teach"
+        },
+        "qualifications": {
+          "type": "text",
+          "description": "Tutor qualifications and experience"
+        },
+        "bio": {
+          "type": "text",
+          "description": "Tutor biography"
+        },
+        "hourlyRate": {
+          "type": "decimal",
+          "description": "Hourly rate in ZAR"
+        },
+        "availability": {
+          "type": "json",
+          "description": "Weekly availability schedule"
+        },
+        "rating": {
+          "type": "decimal",
+          "default": 0,
+          "description": "Average tutor rating"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether tutor is currently active"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Tutor profile creation timestamp"
+        }
+      }
+    },
+    "sessions": {
+      "description": "Learning sessions and appointments",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique session identifier"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to student"
+        },
+        "tutorId": {
+          "type": "string",
+          "foreign_key": "tutors.id",
+          "required": true,
+          "description": "Reference to tutor"
+        },
+        "subject": {
+          "type": "string",
+          "required": true,
+          "description": "Subject being taught"
+        },
+        "topic": {
+          "type": "string",
+          "required": true,
+          "description": "Specific topic covered"
+        },
+        "date": {
+          "type": "date",
+          "required": true,
+          "description": "Session date"
+        },
+        "time": {
+          "type": "time",
+          "required": true,
+          "description": "Session start time"
+        },
+        "duration": {
+          "type": "integer",
+          "default": 60,
+          "description": "Session duration in minutes"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["online", "physical"],
+          "required": true,
+          "description": "Session delivery method"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "attended", "missed", "cancelled"],
+          "default": "scheduled",
+          "description": "Session status"
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "Online meeting link (if online session)"
+        },
+        "location": {
+          "type": "string",
+          "description": "Physical location (if in-person session)"
+        },
+        "materials": {
+          "type": "array",
+          "items": "string",
+          "description": "Materials used in session"
+        },
+        "homework": {
+          "type": "text",
+          "description": "Homework assigned"
+        },
+        "sessionImage": {
+          "type": "string",
+          "description": "URL to session photo"
+        },
+        "notes": {
+          "type": "text",
+          "description": "Tutor notes about the session"
+        },
+        "studentFeedback": {
+          "type": "text",
+          "description": "Student feedback about session"
+        },
+        "rating": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "description": "Session rating by student"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Session creation timestamp"
+        },
+        "updatedAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Last update timestamp"
+        }
+      }
+    },
+    "attendance": {
+      "description": "Detailed attendance tracking",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique attendance record identifier"
+        },
+        "sessionId": {
+          "type": "string",
+          "foreign_key": "sessions.id",
+          "required": true,
+          "description": "Reference to session"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to student"
+        },
+        "attended": {
+          "type": "boolean",
+          "required": true,
+          "description": "Whether student attended"
+        },
+        "arrivalTime": {
+          "type": "datetime",
+          "description": "Actual arrival time"
+        },
+        "departureTime": {
+          "type": "datetime",
+          "description": "Actual departure time"
+        },
+        "lateMinutes": {
+          "type": "integer",
+          "default": 0,
+          "description": "Minutes late (if applicable)"
+        },
+        "excuseReason": {
+          "type": "text",
+          "description": "Reason for absence (if missed)"
+        },
+        "markedBy": {
+          "type": "string",
+          "foreign_key": "tutors.id",
+          "description": "Tutor who marked attendance"
+        },
+        "markedAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "When attendance was marked"
+        }
+      }
+    },
+    "progress": {
+      "description": "Student learning progress tracking",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique progress record identifier"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to student"
+        },
+        "subject": {
+          "type": "string",
+          "required": true,
+          "description": "Subject being tracked"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Specific topic or module"
+        },
+        "progressPercentage": {
+          "type": "decimal",
+          "min": 0,
+          "max": 100,
+          "description": "Progress percentage"
+        },
+        "skillLevel": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "advanced", "mastered"],
+          "description": "Current skill level"
+        },
+        "lastAssessmentScore": {
+          "type": "decimal",
+          "description": "Most recent assessment score"
+        },
+        "strengths": {
+          "type": "array",
+          "items": "string",
+          "description": "Identified strengths"
+        },
+        "weaknesses": {
+          "type": "array",
+          "items": "string",
+          "description": "Areas needing improvement"
+        },
+        "goals": {
+          "type": "array",
+          "items": "string",
+          "description": "Learning goals for this subject"
+        },
+        "updatedAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Last progress update"
+        }
+      }
+    },
+    "achievements": {
+      "description": "Student achievements and milestones",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique achievement identifier"
+        },
+        "userId": {
+          "type": "string",
+          "foreign_key": "users.id",
+          "required": true,
+          "description": "Reference to student"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Achievement title"
+        },
+        "description": {
+          "type": "text",
+          "required": true,
+          "description": "Achievement description"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["attendance", "performance", "milestone", "streak", "completion"],
+          "required": true,
+          "description": "Type of achievement"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Related subject (if applicable)"
+        },
+        "points": {
+          "type": "integer",
+          "default": 0,
+          "description": "Points awarded for achievement"
+        },
+        "badgeIcon": {
+          "type": "string",
+          "description": "Icon or badge image URL"
+        },
+        "earnedAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "When achievement was earned"
+        }
+      }
+    },
+    "materials": {
+      "description": "Learning materials and resources",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique material identifier"
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Material title"
+        },
+        "description": {
+          "type": "text",
+          "description": "Material description"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["pdf", "video", "audio", "image", "link", "document"],
+          "required": true,
+          "description": "Material type"
+        },
+        "subject": {
+          "type": "string",
+          "required": true,
+          "description": "Related subject"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Specific topic covered"
+        },
+        "grade": {
+          "type": "string",
+          "description": "Target grade level"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "File URL or path"
+        },
+        "fileSize": {
+          "type": "integer",
+          "description": "File size in bytes"
+        },
+        "downloadCount": {
+          "type": "integer",
+          "default": 0,
+          "description": "Number of downloads"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "foreign_key": "tutors.id",
+          "description": "Tutor who uploaded material"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Material upload timestamp"
+        }
+      }
+    },
+    "admin_users": {
+      "description": "Administrative users and staff",
+      "fields": {
+        "id": {
+          "type": "string",
+          "primary_key": true,
+          "description": "Unique admin identifier"
+        },
+        "email": {
+          "type": "string",
+          "unique": true,
+          "required": true,
+          "description": "Admin email address"
+        },
+        "password": {
+          "type": "string",
+          "required": true,
+          "description": "Encrypted password"
+        },
+        "firstName": {
+          "type": "string",
+          "required": true,
+          "description": "Admin first name"
+        },
+        "lastName": {
+          "type": "string",
+          "required": true,
+          "description": "Admin last name"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "manager", "support"],
+          "required": true,
+          "description": "Admin role and permissions level"
+        },
+        "permissions": {
+          "type": "array",
+          "items": "string",
+          "description": "Specific permissions granted"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether admin account is active"
+        },
+        "lastLogin": {
+          "type": "datetime",
+          "description": "Last login timestamp"
+        },
+        "createdAt": {
+          "type": "datetime",
+          "auto": true,
+          "description": "Admin account creation timestamp"
+        }
+      }
+    }
+  },
+  "sample_data": {
+    "users": [
+      {
+        "id": "user_001",
+        "email": "john.doe@example.com",
+        "password": "hashed_password",
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "+27123456789",
+        "grade": "10",
+        "school": "Cape Town High School",
+        "subjects": ["Mathematics", "Physical Science", "Life Sciences"],
+        "learningMode": "hybrid",
+        "address": "123 Main St, Cape Town",
+        "goals": "Improve math grades and prepare for university",
+        "enrollmentDate": "2024-01-15T10:00:00Z",
+        "paymentStatus": "paid",
+        "packageId": "pkg_standard",
+        "status": "active"
+      }
+    ],
+    "packages": [
+      {
+        "id": "pkg_basic",
+        "name": "Basic",
+        "price": 500.0,
+        "features": ["1 Subject per month", "2 Sessions per week", "Mobile app access", "Progress tracking"],
+        "maxSubjects": 1,
+        "sessionsPerWeek": 2,
+        "popular": false,
+        "active": true
+      },
+      {
+        "id": "pkg_standard",
+        "name": "Standard",
+        "price": 850.0,
+        "features": [
+          "2 Subjects per month",
+          "3 Sessions per week",
+          "Priority tutor access",
+          "Detailed progress reports"
+        ],
+        "maxSubjects": 2,
+        "sessionsPerWeek": 3,
+        "popular": true,
+        "active": true
+      },
+      {
+        "id": "pkg_premium",
+        "name": "Premium",
+        "price": 1200.0,
+        "features": ["3+ Subjects per month", "5 Sessions per week", "See tutor sessions", "Exam preparation"],
+        "maxSubjects": 5,
+        "sessionsPerWeek": 5,
+        "popular": false,
+        "active": true
+      }
+    ],
+    "tutors": [
+      {
+        "id": "tutor_001",
+        "firstName": "Sarah",
+        "lastName": "Johnson",
+        "email": "sarah.johnson@viva.co.za",
+        "phone": "+27987654321",
+        "subjects": ["Mathematics", "Physical Science"],
+        "qualifications": "MSc Mathematics, 5 years teaching experience",
+        "bio": "Passionate mathematics tutor with expertise in high school curriculum",
+        "hourlyRate": 250.0,
+        "rating": 4.8,
+        "active": true
+      }
+    ]
+  },
+  "api_endpoints": {
+    "authentication": {
+      "POST /api/auth/login": "User login",
+      "POST /api/auth/register": "User registration",
+      "POST /api/auth/logout": "User logout",
+      "POST /api/auth/refresh": "Refresh authentication token"
+    },
+    "users": {
+      "GET /api/users": "Get all users (admin only)",
+      "GET /api/users/:id": "Get user by ID",
+      "PUT /api/users/:id": "Update user profile",
+      "DELETE /api/users/:id": "Delete user account"
+    },
+    "sessions": {
+      "GET /api/sessions": "Get user sessions",
+      "POST /api/sessions": "Create new session",
+      "PUT /api/sessions/:id": "Update session",
+      "DELETE /api/sessions/:id": "Cancel session"
+    },
+    "attendance": {
+      "POST /api/attendance": "Mark attendance",
+      "GET /api/attendance/:userId": "Get attendance records",
+      "PUT /api/attendance/:id": "Update attendance record"
+    },
+    "progress": {
+      "GET /api/progress/:userId": "Get student progress",
+      "POST /api/progress": "Update progress record",
+      "GET /api/progress/:userId/:subject": "Get subject-specific progress"
+    },
+    "payments": {
+      "POST /api/payments": "Process payment",
+      "GET /api/payments/:userId": "Get payment history",
+      "PUT /api/payments/:id": "Update payment status"
+    }
+  }
+}
